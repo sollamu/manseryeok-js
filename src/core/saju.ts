@@ -75,6 +75,10 @@ export function calculateSaju(
     gender,
   } = options;
 
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    throw new Error(`경도는 -180~180 사이여야 합니다: ${longitude}`);
+  }
+
   // 갑자 계산 (년주, 월주, 일주)
   const gapja = getGapja(solarYear, solarMonth, solarDay);
 
@@ -99,16 +103,11 @@ export function calculateSaju(
       const degreesDiff = standardMeridian - longitude;
       const longitudeCorrection = Math.round(degreesDiff * 4); // 1도 = 4분
 
-      calcMinute = solarMinute - longitudeCorrection;
-      calcHour = solarHour;
-
-      if (calcMinute < 0) {
-        calcMinute += 60;
-        calcHour -= 1;
-      }
-      if (calcHour < 0) {
-        calcHour += 24;
-      }
+      // 하루(1440분) 기준으로 정규화해 분이 항상 0~59, 시가 0~23이 되도록 한다
+      const totalMinutes =
+        (((solarHour * 60 + solarMinute - longitudeCorrection) % 1440) + 1440) % 1440;
+      calcHour = Math.floor(totalMinutes / 60);
+      calcMinute = totalMinutes % 60;
 
       if (longitudeCorrection !== 0) {
         isTimeCorrected = true;
