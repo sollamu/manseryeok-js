@@ -212,6 +212,8 @@ function App() {
               <Input
                 id="longitude"
                 type="number"
+                min={-180}
+                max={180}
                 value={customLongitude}
                 onChange={(e) => setCustomLongitude(e.target.value)}
                 className="h-12 text-xl"
